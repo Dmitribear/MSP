@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bell, X } from "lucide-react";
 import { useUserActivity } from "@/lib/hooks/useUserActivity";
@@ -8,35 +8,26 @@ import { useUserActivity } from "@/lib/hooks/useUserActivity";
 export function NotificationToastManager() {
   const activity = useUserActivity();
   const [toast, setToast] = useState<{ id: string; title: string; body: string } | null>(null);
-  const [prevNotifications, setPrevNotifications] = useState<string[]>([]);
+  const prevNotificationIds = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    // Collect current notification IDs
-    const currentIds = activity.notifications.map((n) => n.id);
+    const previousIds = prevNotificationIds.current;
 
-    // Check if there are any new notification IDs that weren't in the previous list
-    if (prevNotifications.length > 0) {
-      const newNotifications = activity.notifications.filter(
-        (n) => !prevNotifications.includes(n.id)
-      );
+    if (previousIds.size > 0) {
+      const latest = activity.notifications.find((notification) => !previousIds.has(notification.id));
 
-      if (newNotifications.length > 0) {
-        // Show the latest new notification
-        const latest = newNotifications[0];
-        if (latest) {
-          setToast({
-            id: latest.id,
-            title: latest.title,
-            body: latest.body,
-          });
-        }
+      if (latest) {
+        setToast({
+          id: latest.id,
+          title: latest.title,
+          body: latest.body,
+        });
       }
     }
 
-    setPrevNotifications(currentIds);
-  }, [activity.notifications, prevNotifications]);
+    prevNotificationIds.current = new Set(activity.notifications.map((notification) => notification.id));
+  }, [activity.notifications]);
 
-  // Auto-dismiss after 6 seconds
   useEffect(() => {
     if (toast) {
       const timer = setTimeout(() => setToast(null), 6000);
