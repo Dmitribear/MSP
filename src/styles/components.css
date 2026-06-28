@@ -1,0 +1,3 @@
+/* shared utility classes */
+.num{font-variant-numeric:tabular-nums}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

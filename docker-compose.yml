@@ -1,0 +1,37 @@
+services:
+  # ── FastAPI backend ─────────────────────────────────────────────────────────
+  api:
+    build: ./backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    ports:
+      - "${API_PORT:-8000}:8000"
+    # Bound memory so a heavy request can't exhaust the host (was OOM-killed,
+    # exit 137). Normal serving uses ~100 MB; 1 GB is plenty of headroom.
+    mem_limit: 1g
+    mem_reservation: 384m
+    healthcheck:
+      # Any HTTP response (even a 404) means the server is up; only a connection
+      # failure is unhealthy. /openapi.json & /docs are disabled in production.
+      test: ["CMD", "python", "-c", "import sys,urllib.request,urllib.error\ntry:\n urllib.request.urlopen('http://localhost:8000/', timeout=5)\nexcept urllib.error.HTTPError:\n pass\nexcept Exception:\n sys.exit(1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # ── Production frontend (Next.js) ─────────────────────────────────────────────
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: production
+    restart: unless-stopped
+    environment:
+      - NEXT_PUBLIC_API_URL=http://api:8000
+    ports:
+      - "${WEB_PORT:-8081}:3000"
+    mem_limit: 768m
+    depends_on:
+      api:
+        condition: service_healthy

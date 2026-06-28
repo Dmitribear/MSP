@@ -1,0 +1,47 @@
+# ── Web framework ─────────────────────────────────────────────────────────────
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+python-multipart==0.0.12
+
+# ── Database ──────────────────────────────────────────────────────────────────
+sqlalchemy==2.0.36
+asyncpg==0.30.0
+psycopg2-binary==2.9.10
+alembic==1.14.0
+
+# ── Settings ──────────────────────────────────────────────────────────────────
+pydantic-settings==2.6.1
+pydantic[email]==2.10.3
+
+# ── Scheduler ────────────────────────────────────────────────────────────────
+apscheduler==3.10.4
+
+# ── Parsers ───────────────────────────────────────────────────────────────────
+openpyxl==3.1.5
+pdfplumber==0.11.4
+python-docx==1.1.2
+beautifulsoup4==4.12.3
+lxml==5.3.0
+httpx==0.28.1
+playwright==1.49.0
+
+# ── Normalization & search ────────────────────────────────────────────────────
+rapidfuzz==3.10.1
+scikit-learn==1.5.2          # TF-IDF fallback for embeddings
+
+# ── AI embeddings (optional — heavy, requires model download) ─────────────────
+# sentence-transformers==3.3.1
+# torch==2.5.1
+
+# ── Cache ─────────────────────────────────────────────────────────────────────
+redis==5.2.1                 # redis.asyncio for async cache backend
+
+# ── Data processing ───────────────────────────────────────────────────────────
+pandas==2.2.3
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+pytest==8.3.4
+pytest-asyncio==0.24.0
+pytest-mock==3.14.0
+httpx==0.28.1                # for async test client
+fakeredis==2.26.2            # in-process Redis mock

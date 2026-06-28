@@ -1,0 +1,21 @@
+node_modules
+dist
+dist-ssr
+*.local
+.DS_Store
+.vite
+.next/
+out/
+coverage/
+test-results/
+playwright-report/
+artifacts/
+*.tsbuildinfo
+.claude/
+
+# Python backend
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
